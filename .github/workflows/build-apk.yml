@@ -26,6 +26,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        env:
+          # Match the remote object format when checkout initializes the runner's repository.
+          GIT_DEFAULT_HASH: sha256
         with:
           fetch-depth: 0
           persist-credentials: false
