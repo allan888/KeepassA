@@ -1,3 +1,7 @@
+### 2.8.3
+* Check GitHub Releases for updates automatically or manually in app settings.
+* Verify the downloaded APK and its signing certificate before requesting installation.
+
 ### 2.8.1
 * fix bug
 

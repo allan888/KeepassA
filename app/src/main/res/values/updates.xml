@@ -1,0 +1,18 @@
+<resources>
+  <string name="update_auto">Automatically check for updates</string>
+  <string name="update_auto_summary">Check GitHub Releases at most once every 24 hours when opening the app. Downloads require confirmation.</string>
+  <string name="update_check">Check for updates</string>
+  <string name="update_version">Current version %1$s</string>
+  <string name="update_checking">Checking GitHub Releases…</string>
+  <string name="update_current">No newer release available.</string>
+  <string name="update_check_failed">Could not check GitHub Releases. Please try again later.</string>
+  <string name="update_found">KeepassA %1$s is available</string>
+  <string name="update_details">Current version %1$s · ARM64 · %2$.1f MB\n\n%3$s</string>
+  <string name="update_now">Update now</string>
+  <string name="update_later">Later</string>
+  <string name="update_skip">Skip version</string>
+  <string name="update_downloading">Downloading and verifying APK…</string>
+  <string name="update_failed">Download or verification failed. Check your connection and make sure you have the signed ARM64 version.</string>
+  <string name="update_permission">Allow KeepassA to install apps from this source, then return to confirm installation.</string>
+  <string name="update_install_failed">Could not open the system installer.</string>
+</resources>
