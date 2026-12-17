@@ -186,7 +186,7 @@ class MainSettingActivity : BaseActivity<ActivityChangeDbBinding>(), View.OnClic
 //          HitUtil.toaskShort(getString(R.string.send_email_fail))
 //        }
         startActivity(Intent(Intent.ACTION_VIEW).apply {
-          data = Uri.parse("https://github.com/AriaLyy/KeepassA/issues")
+          data = Uri.parse("https://github.com/allan888/KeepassA/issues")
         })
       }
 

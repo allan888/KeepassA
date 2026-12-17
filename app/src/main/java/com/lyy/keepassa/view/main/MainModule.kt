@@ -38,6 +38,7 @@ import com.lyy.keepassa.util.isDestroyed
 import com.lyy.keepassa.view.main.chain.AutoFillPermissionsChain
 import com.lyy.keepassa.view.main.chain.DevBirthdayChain
 import com.lyy.keepassa.view.main.chain.DialogChain
+import com.lyy.keepassa.update.AppUpdater
 import com.lyy.keepassa.view.main.chain.DonateChain
 import com.lyy.keepassa.view.main.chain.IMainDialogInterceptor
 import com.lyy.keepassa.view.main.chain.NotifyPermissionsChain
@@ -153,6 +154,7 @@ class MainModule : BaseModule() {
         // add(TipChain())
       }
       DialogChain(activity, list, 0).proceed(activity)
+      AppUpdater(activity).check(manual = false)
 
     }
   }

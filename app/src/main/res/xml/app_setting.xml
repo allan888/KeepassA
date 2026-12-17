@@ -80,6 +80,17 @@
         app:entryValues="@array/choose_language_value"
         app:key="@string/set_key_language" />
 
+    <SwitchPreference
+        app:key="auto_update_check"
+        app:defaultValue="true"
+        app:title="@string/update_auto"
+        app:summary="@string/update_auto_summary" />
+
+    <Preference
+        app:key="check_updates"
+        app:icon="@drawable/ic_version"
+        app:title="@string/update_check" />
+
     <Preference
         app:icon="@drawable/ic_version"
         app:isPreferenceVisible="true"

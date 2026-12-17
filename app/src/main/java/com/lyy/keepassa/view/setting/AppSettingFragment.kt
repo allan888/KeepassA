@@ -38,6 +38,7 @@ import com.arialyy.frame.util.ResUtil
 import com.blankj.utilcode.util.LanguageUtils
 import com.blankj.utilcode.util.ReflectUtils
 import com.lyy.keepassa.R
+import com.lyy.keepassa.update.AppUpdater
 import com.lyy.keepassa.base.BaseApp
 import com.lyy.keepassa.common.PassType
 import com.lyy.keepassa.util.FingerprintUtil
@@ -115,6 +116,14 @@ class AppSettingFragment : PreferenceFragmentCompat() {
   ) {
     ARouter.getInstance().inject(this)
     setPreferencesFromResource(R.xml.app_setting, rootKey)
+    val updater = AppUpdater(requireActivity())
+    findPreference<Preference>("check_updates")?.apply {
+      summary = getString(R.string.update_version, updater.version)
+      setOnPreferenceClickListener {
+        updater.check(manual = true)
+        true
+      }
+    }
     setSubPassType()
     setAtoFill()
     setLanguage()
