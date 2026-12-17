@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+  <string-array name="quick_pass_type_entries">
+    <item>%s au début du mot de passe de BD</item>
+    <item>%s à la fin du mot de passe de BD</item>
+  </string-array>
+
+  <string-array name="clean_clip_entries">
+    <item>30 secondes</item>
+    <item>1 minute</item>
+    <item>2 minutes</item>
+    <item>5 minutes</item>
+  </string-array>
+
+  <string-array name="quick_lock_entries">
+    <item>2 minutes</item>
+    <item>5 minutes</item>
+    <item>10 minutes</item>
+    <item>20 minutes</item>
+  </string-array>
+
+  <string-array name="out_db_entries">
+    <item>Base de données Keepass2</item>
+    <item>Fichier XML non chiffré</item>
+    <item>Fichier CSV non chiffré</item>
+  </string-array>
+
+  <string-array name="v3_add_mor_item">
+    <item>Note</item>
+    <item>Pièce jointe</item>
+    <item>Date d\'expiration</item>
+  </string-array>
+
+  <string-array name="v4_add_mor_item">
+    <item>Note</item>
+    <item>Champ personnalisé</item>
+    <item>Pièce jointe</item>
+    <item>TOTP</item>
+    <item>Étiquette</item>
+    <item>URL</item>
+    <item>Date d\'expiration</item>
+  </string-array>
+
+  <string-array name="create_normal_group">
+    <item>Boîte courriel</item>
+    <item>Travail</item>
+    <item>Finances</item>
+    <item>Divertissement</item>
+    <item>Corbeille</item>
+  </string-array>
+
+</resources>

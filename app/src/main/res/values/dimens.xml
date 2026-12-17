@@ -1,0 +1,31 @@
+<resources>
+  <!-- Default screen margins, per the Android Design guidelines. -->
+  <dimen name="activity_horizontal_margin">16dp</dimen>
+  <dimen name="activity_vertical_margin">16dp</dimen>
+  <dimen name="fab_margin">16dp</dimen>
+  <dimen name="item_h">60dp</dimen>
+  <dimen name="toolbar_h">48dp</dimen>
+
+
+
+  <dimen name="icon_size">28dp</dimen>
+  <dimen name="input_pass_key_h">30dp</dimen>
+  <dimen name="create_pass_key_h">90dp</dimen>
+
+  <integer name="anim_duration_very_long">1500</integer>
+  <integer name="anim_duration_600">600</integer>
+  <integer name="anim_duration_long">500</integer>
+  <integer name="anim_duration_medium">200</integer>
+  <dimen name="dialog_min_width">350dp</dimen>
+  <dimen name="dialog_ed_layout_width">340dp</dimen>
+
+
+  <dimen name="entry_detail_item_h">48dp</dimen>
+  <dimen name="dle_btn_width">80dp</dimen>
+
+  <dimen name="action_menu_radius">96dp</dimen>
+  <dimen name="sub_action_button_size">72dp</dimen>
+  <dimen name="sub_action_button_content_margin">16dp</dimen>
+
+
+</resources>

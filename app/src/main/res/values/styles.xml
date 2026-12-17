@@ -1,0 +1,326 @@
+<resources>
+
+  <!-- Base application theme. -->
+  <style name="AppTheme.NoActionBar" parent="BaseTheme">
+
+  </style>
+
+  <style name="BaseDialogTheme" parent="Theme.AppCompat.Dialog">
+    <item name="android:windowFrame">@null</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowIsFloating">true</item>
+    <item name="android:windowContentOverlay">@null</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowFullscreen">true</item>
+    <item name="android:windowTranslucentStatus" >true</item>
+    <item name="android:windowTranslucentNavigation">true</item>
+  </style>
+
+  <style name="BaseFullScreenDialogTheme" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="android:windowFrame">@null</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowIsFloating">false</item>
+    <item name="android:windowContentOverlay">@null</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowFullscreen">true</item>
+    <item name="android:windowTranslucentStatus" >true</item>
+    <item name="android:windowTranslucentNavigation">true</item>
+  </style>
+
+  <style name="MyDialog" parent="BaseDialogTheme"/>
+  <style name="FullScreenDialogTheme" parent="BaseFullScreenDialogTheme"/>
+
+  <style name="BaseTheme" parent="Theme.Material3.DayNight">
+    <item name="windowActionBar">false</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="windowNoTitle">true</item>
+    <item name="colorPrimary">@color/colorPrimary</item>
+    <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+    <item name="colorAccent">@color/colorAccent</item>
+    <item name="backgroundColor">@color/background_color</item>
+    <item name="android:fontFamily">@font/roboto_regular</item>
+    <item name="android:statusBarColor">@color/transparent</item>
+    <item name="android:windowActivityTransitions">true</item>
+    <item name="android:windowLightStatusBar">?isLightTheme</item>
+    <item name="android:windowAnimationStyle">@style/notAnimation</item>
+  </style>
+
+  <style name="SplashTheme" parent="Theme.SplashScreen">
+    <item name="android:windowAnimationStyle">@style/notAnimation</item>
+    <item name="windowNoTitle">true</item>
+    <item name="windowActionBar">false</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    <item name="windowSplashScreenBackground">@color/background_color</item>
+    <item name="postSplashScreenTheme">@style/BaseTheme</item>
+    <item name="windowSplashScreenAnimationDuration">1000</item>
+  </style>
+
+  <style name="Theme.notAnimation" parent="BaseTheme">
+    <item name="android:windowAnimationStyle">@null</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:colorBackgroundCacheHint">@null</item>
+    <item name="android:windowIsTranslucent">true</item>
+  </style>
+
+  <style name="notAnimation">
+    <item name="android:activityOpenEnterAnimation">@null</item>
+    <item name="android:activityOpenExitAnimation">@null</item>
+    <item name="android:activityCloseEnterAnimation">@null</item>
+    <item name="android:activityCloseExitAnimation">@null</item>
+    <item name="android:taskOpenEnterAnimation">@null</item>
+    <item name="android:taskOpenExitAnimation">@null</item>
+    <item name="android:taskCloseEnterAnimation">@null</item>
+    <item name="android:taskCloseExitAnimation">@null</item>
+    <item name="android:taskToFrontEnterAnimation">@null</item>
+    <item name="android:taskToFrontExitAnimation">@null</item>
+    <item name="android:taskToBackEnterAnimation">@null</item>
+    <item name="android:taskToBackExitAnimation">@null</item>
+  </style>
+
+  <style name="windowAnimatorDemo">
+    <item name="android:activityOpenEnterAnimation">@anim/translate_right_in</item>
+    <item name="android:activityOpenExitAnimation">@anim/translate_left_out</item>
+    <item name="android:activityCloseEnterAnimation">@anim/translate_left_in</item>
+    <item name="android:activityCloseExitAnimation">@anim/translate_right_out</item>
+  </style>
+
+
+  <style name="DialogActivityStyle" parent="Theme.Material3.DayNight.Dialog">
+    <!--设置dialog的背景-->
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <!--设置无标题-->
+    <item name="android:windowNoTitle">true</item>
+    <!--是否浮现在activity之上-->
+    <item name="android:windowIsFloating">true</item>
+    <!--背景是否模糊显示-->
+    <item name="android:backgroundDimEnabled">true</item>
+    <!--没有ActionBar -->
+    <item name="windowActionBar">false</item>
+    <!--设置全屏 -->
+    <item name="android:windowFullscreen">true</item>
+    <!--去掉头部标题栏 -->
+    <item name="windowNoTitle">true</item>
+  </style>
+
+  <!-- 设置Toolbar标题字体的颜色大小 -->
+  <!--  app:titleTextAppearance="@style/Toolbar.TitleText"-->
+  <style name="Toolbar.TitleText" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+    <item name="android:textSize">@dimen/text_size_biggest</item><!--toolbar标题字体大小-->
+    <item name="android:textColor">@color/text_black_color</item><!--toolbar标题字体颜色-->
+  </style>
+
+  <!-- 设置Toolbar 子标题subtitle标题字体的大小 -->
+  <!--  app:subtitleTextAppearance="@style/Toolbar.SubTitleText"-->
+  <style name="Toolbar.SubTitleText" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+    <item name="android:textSize">@dimen/text_size_normal</item><!--子标题字体大小-->
+    <item name="android:textColor">@color/text_black_color</item><!--子标题字体颜色-->
+  </style>
+
+  <!--toolbar mean的字体颜色和大小-->
+  <!--  app:theme="@style/ToolbarTheme"-->
+  <style name="ToolbarMenuTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <item name="actionMenuTextColor">@color/text_black_color</item> <!--menu字体颜色-->
+    <item name="android:textSize">@dimen/text_size_normal</item> <!--menu字体大小-->
+  </style>
+
+  <style name="Toolbar.Def" parent="Theme.AppCompat.Light.NoActionBar">
+    <item name="navigationIcon">@drawable/ic_up</item>
+    <item name="subtitleTextAppearance">@style/Toolbar.SubTitleText</item>
+    <item name="theme">@style/ToolbarMenuTheme</item>
+    <item name="titleTextAppearance">@style/Toolbar.TitleText</item>
+    <item name="android:layout_height">48dp</item>
+    <item name="android:background">@color/background_color</item>
+  </style>
+
+  <!-- 设置CollapsingToolbarLayout标题 展开的字体的颜色大小 -->
+  <!--  app:expandedTitleTextAppearance="@style/Toolbar.TitleText"-->
+  <style name="CollapsingToolbarLayout.ExpandedTitleText" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+    <item name="android:textColor">@color/text_black_color</item><!--toolbar标题字体颜色-->
+    <item name="android:textSize">36sp</item>
+  </style>
+
+  <!-- 设置CollapsingToolbarLayout标题 收缩后的字体的颜色大小 -->
+  <style name="CollapsingToolbarLayout.CollapsedTitleText" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+    <item name="android:textColor">@color/text_black_color</item><!--toolbar标题字体颜色-->
+    <item name="android:textSize">@dimen/text_size_biggest</item>
+  </style>
+
+  <style name="dialogStyle" parent="@android:style/Animation.Dialog">
+    <item name="android:windowEnterAnimation">@anim/dialog_y_enter</item>
+    <!-- 进入时的动画 -->
+    <item name="android:windowExitAnimation">@anim/dialog_y_exit</item>
+    <!-- 退出时的动画 -->
+  </style>
+
+  <!-- 对话框样式 -->
+  <style name="Theme.Light.Dialog" parent="android:style/Theme.Dialog">
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowIsFloating">true</item>
+    <item name="android:windowContentOverlay">@null</item>
+    <item name="android:scrollHorizontally">true</item>
+  </style>
+
+  <!--全屏并且带有状态栏的对话框-->
+  <style name="FullScreenDialog" parent="Theme.AppCompat.Light.NoActionBar">
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowIsFloating">false</item>
+    <item name="colorPrimary">@color/transparent</item>
+    <item name="colorPrimaryDark">@color/transparent</item>
+  </style>
+
+  <style name="PathTypeDialogAnim" parent="android:Animation">
+    <item name="android:windowEnterAnimation">@anim/dialog_y_enter</item>
+    <item name="android:windowExitAnimation">@anim/dialog_y_exit</item>
+  </style>
+
+  <!-- InputEditTextLayout 错误样式 -->
+  <style name="InputEditTextErrorStyle" parent="TextAppearance.AppCompat">
+    <item name="android:textSize">@dimen/text_size_small</item>
+    <item name="android:textColor">@color/error_color</item>
+  </style>
+
+  <!-- InputEditTextLayout hint样式 -->
+  <style name="InputEditTextHintStyle" parent="TextAppearance.AppCompat">
+    <item name="android:textSize">@dimen/text_size_smallest</item>
+    <item name="android:textColor">@color/colorAccent</item>
+  </style>
+
+  <!-- InputEditTextLayout 长度统计样式 -->
+  <style name="InputEditTextOverAppearance" parent="TextAppearance.AppCompat">
+    <item name="android:textSize">@dimen/text_size_small</item>
+    <item name="android:textColor">@color/text_blue_color</item>
+  </style>
+
+  <style name="KapTabLayoutStyle">
+    <item name="tabInlineLabel">true</item>
+    <item name="tabIndicatorColor">@color/colorPrimary</item>
+    <item name="tabSelectedTextColor">@color/colorPrimary</item>
+    <item name="tabTextColor">@color/text_gray_color</item>
+    <item name="tabBackground">@color/background_color</item>
+  </style>
+
+  <style name="KpaEntryDetailTextStyle">
+    <item name="android:drawablePadding">16dp</item>
+    <item name="android:paddingStart">6dp</item>
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:paddingTop">8dp</item>
+    <item name="android:paddingBottom">8dp</item>
+    <item name="android:textColor">@color/text_black_color</item>
+    <item name="android:textSize">@dimen/text_size_normal</item>
+    <item name="icon_size">24dp</item>
+    <item name="android:background">@drawable/bg_ripple_white_selector</item>
+  </style>
+
+  <style name="NoAnimDialog">
+    <item name="android:windowAnimationStyle">@null</item>
+  </style>
+
+  <style name="TextInputLayoutStyle">
+    <item name="endIconTint">@color/color_icon_grey</item>
+  </style>
+
+  <!-- 标题字体 -->
+  <style name="KpaBigTextStyle">
+    <item name="android:textSize">@dimen/text_size_big</item>
+    <item name="android:textColor">@color/text_black_color</item>
+  </style>
+
+  <!-- 内容字体 -->
+  <style name="KpaContentTextStyle">
+    <item name="android:textSize">@dimen/text_size_normal</item>
+    <item name="android:textColor">@color/text_gray_color</item>
+  </style>
+
+  <!-- radiobt 风格 -->
+  <style name="KpaRadioButtonStyle">
+    <item name="android:textSize">@dimen/text_size_normal</item>
+    <item name="android:textColor">@color/text_black_color</item>
+  </style>
+
+  <!-- 键盘按钮风格 -->
+  <style name="KpaImeKeyStyle">
+    <item name="android:layout_marginStart">8dp</item>
+    <item name="android:clickable">true</item>
+    <item name="android:paddingBottom">8dp</item>
+    <item name="android:paddingTop">8dp</item>
+    <item name="android:background">@drawable/bg_ime_key</item>
+  </style>
+
+  <style name="KpaDialogLayoutStyle">
+    <item name="android:background">@drawable/bg_white_radius_8</item>
+    <item name="android:elevation">2dp</item>
+  </style>
+
+  <!-- 可展开的textView样式  -->
+  <style name="KpaExpandAbleTextViewStyle">
+    <item name="android:textColor">@color/text_black_grey_color</item>
+    <item name="android:textSize">@dimen/text_size_normal</item>
+    <item name="android:padding">6dp</item>
+    <item name="android:background">@drawable/bg_gray_radius_4</item>
+    <item name="maxCollapsedLines">6</item>
+  </style>
+
+  <style name="KpaEditTextStyle">
+    <item name="android:background">@color/transparent</item>
+    <item name="android:singleLine">true</item>
+    <item name="android:textColor">@color/text_black_grey_color</item>
+    <item name="android:textColorHint">@color/text_hint_color</item>
+    <item name="android:textSize">@dimen/text_size_normal</item>
+  </style>
+
+  <style name="KpaTextInputLayoutStyle">
+    <item name="android:height">50dp</item>
+  </style>
+
+  <style name="KpaEditTextStyleNew" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <item name="android:singleLine">true</item>
+    <item name="android:textColor">@color/text_black_grey_color</item>
+    <item name="android:textColorHint">@color/text_hint_color</item>
+    <item name="android:textSize">@dimen/text_size_normal</item>
+  </style>
+
+  <style name="KpaEditTextMultiLineStyleNew" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <item name="android:textColor">@color/text_black_grey_color</item>
+    <item name="android:textColorHint">@color/text_hint_color</item>
+    <item name="android:textSize">@dimen/text_size_normal</item>
+  </style>
+
+  <!--ShapeableImageView 圆 -->
+  <style name="CircleStyle">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSize">50%</item>
+  </style>
+
+  <!-- ShapeableImageView底部圆角 -->
+  <style name="BottomImageRoundStyle">
+    <item name="cornerFamilyBottomRight">rounded</item>
+    <item name="cornerFamilyBottomLeft">rounded</item>
+    <item name="cornerSizeBottomRight">16dp</item>
+    <item name="cornerSizeBottomLeft">16dp</item>
+  </style>
+
+
+  <style name="KpaIconButton" parent="Widget.Material3.Button.ElevatedButton.Icon">
+    <item name="android:background">@drawable/bg_ripple_white_selector</item>
+    <item name="android:textColor">@color/text_black_color</item>
+    <item name="android:textSize">@dimen/text_size_normal</item>
+    <item name="iconSize">30dp</item>
+    <item name="iconGravity">top</item>
+    <item name="iconTint">@color/color_icon_grey</item>
+  </style>
+
+  <style name="DialogTitleStyle">
+    <item name="android:textStyle">bold</item>
+    <item name="android:fontFamily">@font/roboto_bold</item>
+    <item name="android:textSize">@dimen/text_size_biggest</item>
+  </style>
+
+  <style name="KpaCheckBox" parent="">
+    <item name="colorOnSurface">@color/transparent</item>
+    <item name="colorOutline">@color/white</item>
+    <item name="colorSecondary">@color/colorAccent</item>
+  </style>
+
+</resources>
+

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="background_color">#FFFFFF</color>
+  <color name="text_black_color">#333333</color>
+
+  <!--  https://blog.csdn.net/qq_31001287/article/details/60867484-->
+  <color name="colorPrimary">#4E85DB</color>  <!--状态栏-->
+  <color name="colorPrimaryDark">#4E85DB</color> <!--action bar-->
+  <color name="colorAccent">#4E85DB</color>   <!--checkbox, progress bar 的颜色-->
+  <color name="textColorPrimary">#4E85DB</color> <!--文字颜色-->
+
+  <color name="rippleDefaultColor">#4f000000</color>
+  <color name="ripple">#18000000</color>
+  <!--  蒙版颜色 -->
+  <color name="mask">#33000000</color>
+  <color name="black">#000</color>
+  <color name="transparent">#00000000</color>
+
+
+  <color name="text_hint_color">#bbbbbb</color>
+  <color name="bg_line">#bbbbbb</color>
+
+  <color name="highlight">#FF4081</color>
+  <color name="red">#e6162d</color>
+  <color name="yellow">#FFFFFF00</color>
+  <color name="blue">#3e96d6</color>
+  <color name="green">#44b549</color>
+
+  <color name="item_un_click">#1f000000</color>
+
+  <color name="item_light_background">#fff</color>
+  <color name="white">#ffffff</color>
+
+  <!--<color name="background_color">#F6F6F8</color>-->
+  <color name="background_color_grey_w">#E5E5E5</color>
+  <color name="navigation_bar_color">#aaFFFFFF</color>
+  <color name="line_color">#eaeaea</color>
+  <color name="click_pressed_color">#22000000</color>
+
+  <color name="grey600">#757575</color>
+  <color name="color_BB757575">#BB757575</color>
+  <color name="color_note_bg">#CBCBCB</color>
+  <color name="error_color">#e6162d</color>
+  <color name="bg_first_create_db">#84BA55</color>
+
+  <color name="color_icon_grey">#333333</color>
+  <color name="color_E7EAED">#E7EAED</color>
+  <color name="color_4E85DB">#4E85DB</color>
+  <color name="color_444E85DB">#444E85DB</color>
+  <color name="color_22FEFEFE">#22fefefe</color>
+  <color name="color_FFFFFF">#FFFFFF</color>
+  <color name="color_524E85DB">#524E85DB</color>
+  <color name="color_33666666">#33666666</color>
+  <color name="color_072231">#072231</color>
+  <color name="color_CCFFFFFF">#CCFFFFFF</color>
+  <color name="color_bbbbbb">#bbbbbb</color>
+  <color name="color_FCCCB7">#FCCCB7</color>
+
+
+  <!-- 默迪卡颜色  https://www.bilibili.com/read/cv11988559-->
+  <color name="color_d3ae5b">#d3ae5b</color>
+
+
+</resources>

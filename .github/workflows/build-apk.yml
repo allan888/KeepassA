@@ -1,0 +1,219 @@
+name: Build KeepassA APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'app/**'
+      - 'thrid/**'
+      - 'gradle/**'
+      - '*.gradle'
+      - 'libs.versions.toml'
+      - 'gradle.properties'
+      - 'ci/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'ldkfinal108888-max/KeepassA' && github.ref == 'refs/heads/master'
+    outputs:
+      apk_id: ${{ steps.transfer.outputs.artifact-id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-35' 'build-tools;34.0.0' 'ndk;28.2.13676358' \
+            'cmake;3.10.2.4988404' 'cmake;3.22.1'
+      - name: Configure OneDrive and fork package
+        env:
+          MSAL_SIGNATURE_HASH: ${{ vars.MSAL_SIGNATURE_HASH }}
+          MSAL_CLIENT_ID: ${{ vars.MSAL_CLIENT_ID }}
+        run: python3 ci/prepare.py
+      - name: Check Gradle and Android configuration
+        timeout-minutes: 8
+        run: |
+          echo 'org.gradle.workers.max=4' >> gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true' >> gradle.properties
+          bash gradlew --console=plain --info :app:help
+      - name: Run OneDrive and Xiaomi autofill unit tests
+        timeout-minutes: 15
+        run: >-
+          bash gradlew --console=plain :app:testDevReleaseUnitTest
+          --tests com.lyy.keepassa.util.cloud.OneDriveUtilTest
+          --tests com.lyy.keepassa.util.XiaomiAutofillPolicyTest
+          --tests com.lyy.keepassa.view.UpgradeLogTest
+      - name: Assemble ARM64 APK
+        run: bash gradlew --console=plain :app:assembleDevRelease
+      - name: Validate OneDrive configuration and alignment
+        run: python3 ci/package_apk.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: transfer
+        with:
+          name: unsigned-internal-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    if: github.repository == 'ldkfinal108888-max/KeepassA' && github.ref == 'refs/heads/master' && needs.build.outputs.apk_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    environment: android-signing
+    outputs:
+      apk_id: ${{ steps.signed.outputs.artifact-id }}
+      digest: ${{ steps.verify.outputs.digest }}
+    steps:
+      # No repository checkout, Gradle, cache or dependency scripts on this runner.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.build.outputs.apk_id }}
+          merge-multiple: true
+          path: input
+      - name: Check the package before loading the key
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          if [[ ! -x "$tools/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;34.0.0'
+          fi
+          test -f input/unsigned.apk && test ! -L input/unsigned.apk || exit 1
+          "$tools/aapt" dump badging input/unsigned.apk > "$RUNNER_TEMP/badging"
+          grep -Fq "package: name='io.github.ldkfinal108888max.kpa' versionCode='$((100005 + GITHUB_RUN_NUMBER))'" "$RUNNER_TEMP/badging"
+          "$tools/zipalign" -c 4 input/unsigned.apk
+          mkdir output
+      - name: Sign only with the existing KeepassA key
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          python3 -I - <<'PY'
+          import base64, hashlib, os, subprocess, tempfile
+          from pathlib import Path
+
+          os.umask(0o077)
+          encoded = os.environ.pop("ANDROID_KEYSTORE_B64", "")
+          password = os.environ.pop("ANDROID_KEYSTORE_PASSWORD", "")
+          if not encoded or not password:
+              raise SystemExit("Missing signing secrets in android-signing. Configure both and rerun failed jobs.")
+          tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/34.0.0"
+          expected = "a04270525083a9acab2dd981714f963031970f803f83ad5802734ccf9629c931"
+          with tempfile.TemporaryDirectory(dir="/dev/shm") as temp:
+              key = Path(temp) / "key.p12"
+              try:
+                  key.write_bytes(base64.b64decode("".join(encoded.split()), validate=True))
+                  def with_password(*cmd):
+                      return subprocess.check_output(cmd, env={"PATH": os.environ["PATH"],
+                          "JAVA_HOME": os.environ["JAVA_HOME"], "STORE_PASS": password},
+                          stderr=subprocess.DEVNULL)
+                  cert = with_password("keytool", "-exportcert", "-keystore", key,
+                      "-alias", "keepassa", "-storepass:env", "STORE_PASS")
+                  if hashlib.sha256(cert).hexdigest() != expected:
+                      raise SystemExit("Signing certificate does not match build 6. Refusing to sign.")
+                  with_password(tools / "apksigner", "sign", "--ks", key, "--ks-key-alias", "keepassa",
+                      "--ks-pass", "env:STORE_PASS", "--v4-signing-enabled", "false",
+                      "--out", "output/KeepassA-arm64.apk", "input/unsigned.apk")
+              except (OSError, ValueError, subprocess.CalledProcessError):
+                  raise SystemExit("Signing failed. Check keystore, alias and password.") from None
+          PY
+      - name: Verify APK signature and record checksum
+        id: verify
+        shell: bash
+        working-directory: output
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          "$tools/zipalign" -c 4 KeepassA-arm64.apk
+          "$tools/apksigner" verify --print-certs KeepassA-arm64.apk > "$RUNNER_TEMP/certs"
+          actual=$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs")
+          test "$actual" = a04270525083a9acab2dd981714f963031970f803f83ad5802734ccf9629c931
+          sha256sum KeepassA-arm64.apk > SHA256SUMS
+          echo "digest=$(cut -d ' ' -f1 SHA256SUMS)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: signed
+        with:
+          name: KeepassA-arm64-signed-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            output/KeepassA-arm64.apk
+            output/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: sign
+    if: github.repository == 'ldkfinal108888-max/KeepassA' && github.ref == 'refs/heads/master' && needs.sign.outputs.apk_id != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.sign.outputs.apk_id }}
+          merge-multiple: true
+          path: verified
+      - name: Check both assets before publishing
+        working-directory: verified
+        env:
+          EXPECTED: ${{ needs.sign.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          test ! -L KeepassA-arm64.apk
+          test ! -L SHA256SUMS
+          printf '%s  KeepassA-arm64.apk\n' "$EXPECTED" | cmp - SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - name: Publish signed ARM64 release for this commit
+        working-directory: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/version_log_zh_CN.md"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/app/src/main/assets/version_log/version_log_zh_CN.md?ref=$GITHUB_SHA" > "$log"
+          version=$(awk '/^### / {print $2; exit}' "$log")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists. Keeping the original signed assets."
+            exit 0
+          fi
+          notes="$RUNNER_TEMP/release.md"
+          {
+            awk '/^### / {if (found) exit; found=1; next} found {print}' "$log"
+            echo
+            echo "ARM64 · Android versionCode $((100005 + GITHUB_RUN_NUMBER))"
+            echo
+            echo "Source: $GITHUB_SHA"
+            echo
+            echo "APK SHA-256: $(cut -d ' ' -f1 SHA256SUMS)"
+            echo
+            echo "[Build log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > "$notes"
+          gh release create "$tag" KeepassA-arm64.apk SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "KeepassA $version" \
+            --notes-file "$notes"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/published"
+          cmp KeepassA-arm64.apk "$RUNNER_TEMP/published/KeepassA-arm64.apk"
+          cmp SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+          echo "[Release $tag]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"

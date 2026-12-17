@@ -1,0 +1,30 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+  dependencies {
+    classpath libs.google.firebase.gradle
+  }
+}
+
+
+plugins {
+  alias(libs.plugins.android.application) apply false
+  alias(libs.plugins.android.library) apply false
+  alias(libs.plugins.kotlin.android) apply false
+  alias(libs.plugins.kotlin.jvm) apply false
+  id 'com.google.gms.google-services' version '4.4.3' apply false
+  id "io.github.flyjingfish.androidaop" version "2.6.8" apply true
+}
+
+
+def localProperties = new Properties()
+def localFile = file('local.properties')
+if (localFile.isFile()) {
+  localFile.withInputStream { localProperties.load(it) }
+}
+ext.localConfig = localProperties
+ext.nativeNdkVersion = localProperties.getProperty('ndkVersion', libs.versions.ndk.get())
+
+task clean(type: Delete) {
+  delete rootProject.buildDir
+}

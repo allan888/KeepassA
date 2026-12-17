@@ -1,0 +1,275 @@
+plugins {
+  alias(libs.plugins.android.application)
+  alias(libs.plugins.kotlin.android)
+  id 'kotlin-parcelize'
+  id 'kotlin-kapt'
+  id 'android.aop'
+}
+
+def useFirebase = file('google-services.json').isFile() ||
+    !fileTree('src') { include '**/google-services.json' }.isEmpty()
+if (useFirebase) {
+  apply plugin: 'com.google.gms.google-services'
+  apply plugin: 'com.google.firebase.crashlytics'
+}
+
+def properties = rootProject.localConfig
+def latestHeading = file('src/main/assets/version_log/version_log_zh_CN.md')
+    .readLines('UTF-8').find { it.startsWith('### ') }
+def latestVersion = latestHeading?.substring(4)?.trim()
+if (!(latestVersion ==~ /[0-9]+\.[0-9]+\.[0-9]+/)) {
+  throw new GradleException('Missing valid version in version_log_zh_CN.md')
+}
+def releaseStore = properties.getProperty('storeFile')?.trim()
+def passwordFile = properties.getProperty('storePasswordFile')?.trim()
+def signingPassword = passwordFile ? file(passwordFile).getText('UTF-8') : properties.getProperty('storePassword')
+
+android {
+  compileSdk libs.versions.compilesdk.get().toInteger()
+  namespace "com.lyy.keepassa"
+  compileOptions {
+    // Flag to enable support for the new language APIs
+    //    coreLibraryDesugaringEnabled true
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  kotlinOptions {
+    jvmTarget = "17"
+  }
+
+  defaultConfig {
+    applicationId "io.github.ldkfinal108888max.kpa"
+    minSdkVersion libs.versions.minSdk.get().toInteger()
+    targetSdkVersion libs.versions.targetsdk.get().toInteger()
+    manifestPlaceholders = [msalSignature: properties.getProperty('msalKey', 'BUlau5o+JZwSYlofUA7BSV2gf/E=')]
+    versionCode 100014
+    versionName latestVersion
+    multiDexEnabled true
+
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+    // so 版本
+    ndk.abiFilters 'arm64-v8a'
+
+    // 只保留以下语言包
+    resConfigs "zh-rCN", "zh-rTW", "en", "fr-rCA", "nb-rNO", "ru-rRU", "fr", "de-rDE", "pl", "tr",
+        "uk-rUA", "es"
+  }
+
+  signingConfigs {
+    release {
+      if (releaseStore) {
+        storeFile file(releaseStore)
+      }
+      storePassword signingPassword
+      keyAlias properties.getProperty('keyAlias')
+      keyPassword properties.getProperty('keyPassword', signingPassword)
+      v1SigningEnabled true // v1 签名
+      v2SigningEnabled true // v2 签名
+    }
+  }
+
+  buildTypes {
+
+    debug {
+      debuggable = true
+      // 下面两个是debug-db的参数
+      resValue("string", "PORT_NUMBER", "10086") // 端口
+      resValue("string", "DB_PASSWORD_keepassA.db", "stVz7QxFgzA7yMnH") // sqlcipher 加密密码
+      if (releaseStore) {
+        signingConfig signingConfigs.release
+      }
+
+      if (useFirebase) {
+        firebaseCrashlytics {
+          mappingFileUploadEnabled false
+        }
+      }
+      // WCDB 1.x 的 x86_64 库仅支持 4 KB，旧模拟器可显式启用。
+      if (providers.gradleProperty("legacyDebugAbis").orNull == "true") {
+        ndk.abiFilters 'x86', 'x86_64', 'armeabi-v7a'
+      }
+    }
+
+    release {
+      //zipAlignEnabled true //开启Zipalign优化
+      debuggable false
+      //      debuggable true
+      minifyEnabled true
+      shrinkResources true // 移除无用资源
+      //      multiDexKeepFile file('multidex-config.txt')
+      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+      // wcdb 需要增加这个混淆
+      if (releaseStore) {
+        signingConfig signingConfigs.release
+      }
+
+      if (useFirebase) {
+        firebaseCrashlytics {
+          mappingFileUploadEnabled true
+        }
+      }
+    }
+  }
+
+  packaging {
+    jniLibs {
+      // 使用本地重编译的库。旧 WCDB 和 Xlog 的 RELRO 会覆盖 16 KB 页中的可写数据。
+      pickFirsts += ['**/libargon2.so', '**/libfinal-key.so',
+                     'lib/arm64-v8a/libwcdb.so', 'lib/arm64-v8a/libmarsxlog.so']
+      useLegacyPackaging = false
+    }
+  }
+
+  buildFeatures {
+    dataBinding = true
+    // for view binding :
+    viewBinding = true
+  }
+
+  testOptions {
+    unitTests.includeAndroidResources = true
+    unitTests.returnDefaultValues = true
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "src/main/jni/CMakeLists.txt"
+    }
+  }
+
+  lintOptions {
+    checkReleaseBuilds false
+  }
+
+  flavorDimensions "app"
+  //   渠道配置 https://developer.android.google.cn/studio/build/build-variants.html?hl=zh-cn
+  productFlavors {
+    dev {
+      dimension "app"
+    }
+  }
+
+  ndkVersion rootProject.nativeNdkVersion
+}
+
+kapt {
+  arguments {
+    arg('room.schemaLocation', "$projectDir/schemas") //指定room.schemaLocation生成的文件路径，用于版本升级
+    arg('AROUTER_MODULE_NAME', project.getName() + "_kpa") // arouter
+    // 生成的文档路径 : build/generated/source/apt/(debug or release)/com/alibaba/android/arouter/docs/arouter-map-of-${moduleName}.json
+    //    arg('AROUTER_GENERATE_DOC', "enable") // arouter,release 不能打开这个
+    // eventbus索引，https://greenrobot.org/eventbus/documentation/subscriber-index/
+    arg('eventBusIndex', 'com.lyy.keepassa.KpaEventBusIndex') // 将会自动创建KpaEventBusIndex
+  }
+}
+
+configurations {
+  // 配置不同的渠道加载不同的module
+  playImplementation {}
+}
+
+dependencies {
+  implementation fileTree(dir: 'libs', include: ['*.jar'])
+  // 测试模块
+  testImplementation libs.test.junit
+  androidTestImplementation libs.bundles.android.test
+
+  //      debugImplementation 'com.amitshekhar.android:debug-db:1.0.6'
+  // 数据库如果加密的话使用这个
+  //  debugImplementation 'com.amitshekhar.android:debug-db-encrypt:1.0.6'
+
+  // keepassA组件
+  implementation 'me.laoyuyu.keepassa:KeepassIcon:0.4.0'
+  implementation 'me.laoyuyu.keepassa:KeepassLib:0.4.0'
+  //  implementation project(path: ':KpaLib')
+  implementation 'me.laoyuyu.keepassa:KPAFrame:0.4.0'
+  implementation 'me.laoyuyu.keepassa:UIWidget:0.4.0'
+
+
+  // kotlin
+  implementation(libs.bundles.android.kotlin)
+
+  // =========================== android 组件 start =====================================
+  implementation(libs.bundles.jetpack.ui) // jetpack-ui
+  implementation(libs.bundles.jetpack.lifecycle) // lifecycle
+  implementation(libs.jetpack.workmanager) // workmanager
+  implementation(libs.jetpack.room.runtime) // room
+  implementation(libs.jetpack.room.ktx) // room
+  kapt(libs.jetpack.room.compiler)
+  implementation(libs.google.tink)
+  implementation(libs.jetpack.autofill) // 自动填充工具
+  implementation(libs.jetpack.biometric) // 生物识别
+  implementation(libs.jetpack.multidex)
+  implementation(libs.jetpack.splashscreen)
+  // =========================== android 组件 end =====================================
+
+  // =========================== 三方库 start =====================================
+  //  implementation libs.third
+  implementation(libs.third.jodatime)
+  implementation(libs.third.richtext) // 富文本
+  implementation(libs.third.licensesdialog) //开源许可对话框
+  implementation(libs.third.immersionbar) // 状态栏
+  implementation(libs.third.subsampling) // 大图浏览
+  implementation(libs.third.eventbus)
+  kapt(libs.third.eventbus.compiler)
+  implementation(libs.third.lottie) // json 动画库
+
+  // glide
+  implementation(libs.third.glide)
+  kapt(libs.third.glide.compiler)
+  implementation(libs.third.glide.transformations)
+
+  implementation(libs.third.dropbox)
+  implementation(libs.bundles.tencent.wcdb)
+  implementation project(":thrid:EasyProtector") // XP/调试/多开/模拟器/root 判断
+  implementation(libs.third.autosize)
+  implementation(libs.google.gson)
+  implementation(libs.microsoft.msal)
+  implementation(libs.squareup.retrofit)
+  kapt(libs.ali.arouter.compiler)
+  implementation(libs.third.zxing.embedded) { transitive = false }
+  implementation(libs.google.zxing)
+  implementation(libs.jetpack.palette.ktx)
+  // mmkv
+  implementation(libs.tencent.mmkv)
+  // xlog
+  implementation(libs.tencent.xlog)
+
+  // 图片剪裁
+  implementation(libs.third.yimagepicker)
+
+  //webDav
+//  implementation(libs.third.webdav)
+  implementation(project(":thrid:Sardine"))
+  implementation(libs.squareup.okhttp3.digest)
+
+  // android 切片
+  implementation(libs.third.androidaop.core)
+  kapt libs.third.androidaop.apt
+
+  // // =========================== 三方库 end =====================================
+  //  implementation(libs.google.gms.billing)
+  implementation(libs.google.gms.base)
+  implementation(libs.google.review)
+  implementation(libs.google.review.ktx)
+
+  //firebase
+  implementation platform(libs.google.firebase.bom)
+  implementation libs.google.firebase.crashlyticsktx
+
+  // google-drive
+  implementation(libs.bundles.google.drive) {
+    exclude group: 'org.apache.httpcomponents'
+  }
+
+}
+
+gradle.startParameter.taskNames.forEach {
+  if (it.contains("Test")) {
+    apply from: "${rootDir.path}/gradle/testConfig.gradle"
+  }
+}
+
+//apply from: 'firebase.gradle'
