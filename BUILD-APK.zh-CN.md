@@ -34,7 +34,7 @@ WCDB 和 Mars Xlog 的原版 arm64 库在 16 KB 设备上会因 RELRO 保护范�
 
 本仓库使用第 6、7 版相同的 Android 签名密钥，证书 SHA-256 为 `a04270525083a9acab2dd981714f963031970f803f83ad5802734ccf9629c931`。证书和指纹可公开，私钥及密码必须保密。
 
-1. 在 [Settings → Environments](https://github.com/ldkfinal108888-max/KeepassA/settings/environments) 创建或选择 `android-signing`。
+1. 在 [Settings → Environments](https://github.com/allan888/KeepassA/settings/environments) 创建或选择 `android-signing`。
 2. 将 Deployment branches and tags 设为 Selected branches and tags。只添加 Branch 规则 `master`。自动发布无需每次人工审批。
 3. 在该环境的 Environment secrets 中添加下表的两项。请勿放在 Variables 或提交到仓库。若已在仓库级别设置同名密钥，请先迁移并验证，再移除多余副本。
 4. 限制能够修改 master、工作流和环境设置的人员。建议为 master 启用分支保护，禁止强制推送，审查工作流变更。保留一份受保护的离线备份。
@@ -48,9 +48,9 @@ Base64 是编码，不提供加密。签名任务仍需在运行时访问私钥�
 
 ## 自动发布
 
-- 向 master 推送工作流所列的项目改动，或在 [Actions](https://github.com/ldkfinal108888-max/KeepassA/actions/workflows/build-apk.yml) 选择 master 并点击 Run workflow。其他分支、标签及拉取请求不会触发这套自动签名。
+- 向 master 推送工作流所列的项目改动，或在 [Actions](https://github.com/allan888/KeepassA/actions/workflows/build-apk.yml) 选择 master 并点击 Run workflow。其他分支、标签及拉取请求不会触发这套自动签名。
 - 编译任务在独立机器运行 OneDrive 和自动填充测试，生成未签名包并检查回调配置。签名任务不检出源码，仅签名步骤读取密钥。它先核对原证书指纹，在内存文件系统中临时处理密钥，完成后清理，再验签。
-- 发布任务核对 SHA-256 后将 `KeepassA-arm64.apk` 和 `SHA256SUMS` 发布到 [Releases](https://github.com/ldkfinal108888-max/KeepassA/releases)，再下载核对。APK 版本名和发布说明取自同一提交的 `version_log_zh_CN.md` 顶部版本，标签格式为 `v2.8.2`。同版本再次构建会保留已发布的文件。versionCode 为 100005 加运行编号，重试同一构建保持版本号。
+- 发布任务核对 SHA-256 后将 `KeepassA-arm64.apk` 和 `SHA256SUMS` 发布到 [Releases](https://github.com/allan888/KeepassA/releases)，再下载核对。APK 版本名和发布说明取自同一提交的 `version_log_zh_CN.md` 顶部版本，标签格式为 `v2.8.2`。同版本再次构建会保留已发布的文件。versionCode 为 100014 加运行编号，重试同一构建保持版本号。
 - 缺少密钥、证书不符或验签失败会阻止发布。修正配置后可对最近一次构建选择 Re-run failed jobs。如果临时产物已过期，重新运行全部任务。不要安装 unsigned-internal 临时构建产物。
 - 仅发布任务使用 GitHub 临时令牌的 contents: write 权限。无需将个人访问令牌写入 Secrets。仓库规则必须允许该令牌创建发布标签和 Release。
 

@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build:
-    if: github.repository == 'ldkfinal108888-max/KeepassA' && github.ref == 'refs/heads/master'
+    if: github.repository == 'allan888/KeepassA' && github.ref == 'refs/heads/master'
     outputs:
       apk_id: ${{ steps.transfer.outputs.artifact-id }}
     runs-on: ubuntu-24.04
@@ -70,7 +70,7 @@ jobs:
 
   sign:
     needs: build
-    if: github.repository == 'ldkfinal108888-max/KeepassA' && github.ref == 'refs/heads/master' && needs.build.outputs.apk_id != ''
+    if: github.repository == 'allan888/KeepassA' && github.ref == 'refs/heads/master' && needs.build.outputs.apk_id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {}
@@ -95,7 +95,7 @@ jobs:
           fi
           test -f input/unsigned.apk && test ! -L input/unsigned.apk || exit 1
           "$tools/aapt" dump badging input/unsigned.apk > "$RUNNER_TEMP/badging"
-          grep -Fq "package: name='io.github.ldkfinal108888max.kpa' versionCode='$((100005 + GITHUB_RUN_NUMBER))'" "$RUNNER_TEMP/badging"
+          grep -Fq "package: name='io.github.ldkfinal108888max.kpa' versionCode='$((100014 + GITHUB_RUN_NUMBER))'" "$RUNNER_TEMP/badging"
           "$tools/zipalign" -c 4 input/unsigned.apk
           mkdir output
       - name: Sign only with the existing KeepassA key
@@ -157,7 +157,7 @@ jobs:
 
   release:
     needs: sign
-    if: github.repository == 'ldkfinal108888-max/KeepassA' && github.ref == 'refs/heads/master' && needs.sign.outputs.apk_id != ''
+    if: github.repository == 'allan888/KeepassA' && github.ref == 'refs/heads/master' && needs.sign.outputs.apk_id != ''
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -201,7 +201,7 @@ jobs:
           {
             awk '/^### / {if (found) exit; found=1; next} found {print}' "$log"
             echo
-            echo "ARM64 · Android versionCode $((100005 + GITHUB_RUN_NUMBER))"
+            echo "ARM64 · Android versionCode $((100014 + GITHUB_RUN_NUMBER))"
             echo
             echo "Source: $GITHUB_SHA"
             echo
