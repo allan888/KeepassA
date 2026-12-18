@@ -14,18 +14,17 @@ import android.os.Build.VERSION_CODES
 import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.arch.core.executor.ArchTaskExecutor
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricPrompt
 import androidx.biometric.BiometricPrompt.AuthenticationCallback
 import androidx.biometric.BiometricPrompt.AuthenticationResult
 import androidx.biometric.BiometricPrompt.CryptoObject
 import androidx.biometric.BiometricPrompt.ERROR_NEGATIVE_BUTTON
-import androidx.biometric.BiometricPrompt.PromptInfo
 import androidx.lifecycle.ViewModelProvider
 import com.arialyy.frame.util.KeyStoreUtil
 import com.arialyy.frame.util.ResUtil
 import com.blankj.utilcode.util.EncryptUtils
 import com.lyy.keepassa.R
+import com.lyy.keepassa.util.FingerprintUtil
 import com.lyy.keepassa.base.BaseApp
 import com.lyy.keepassa.base.BaseFragment
 import com.lyy.keepassa.common.PassType
@@ -44,7 +43,7 @@ import javax.crypto.Cipher
 class FingerprintDescFragment : BaseFragment<FragmentFingerprintDesxBinding>(),
   View.OnClickListener {
 
-  private val keyStoreUtil = KeyStoreUtil()
+  private val keyStoreUtil by lazy { KeyStoreUtil() }
   private var isFullUnlock: Boolean = false
   private lateinit var module: FingerprintModule
   private var lastFlag = FingerprintActivity.FLAG_CLOSE
@@ -70,16 +69,16 @@ class FingerprintDescFragment : BaseFragment<FragmentFingerprintDesxBinding>(),
     if (v.id == R.id.rlQuick) {
       isFullUnlock = false
       module.curFlag = FingerprintActivity.FLAG_QUICK_UNLOCK
-      showBiometricPrompt()
       isFullCheck(isFullUnlock)
+      showBiometricPrompt()
       return
     }
 
     if (v.id == R.id.rlFull) {
       isFullUnlock = true
       module.curFlag = FingerprintActivity.FLAG_FULL_UNLOCK
-      showBiometricPrompt()
       isFullCheck(isFullUnlock)
+      showBiometricPrompt()
     }
   }
 
@@ -103,6 +102,12 @@ class FingerprintDescFragment : BaseFragment<FragmentFingerprintDesxBinding>(),
   }
 
   fun showBiometricPrompt() {
+    if (!FingerprintUtil.hasBiometricPrompt(requireContext())) {
+      module.curFlag = lastFlag
+      goBackCheckStat()
+      HitUtil.snackLong(mRootView, getString(R.string.fingerprint_unavailable))
+      return
+    }
     if (BaseApp.passType == PassType.ONLY_KEY) {
       showOnlyKeyBiometricPrompt()
       return
@@ -117,16 +122,7 @@ class FingerprintDescFragment : BaseFragment<FragmentFingerprintDesxBinding>(),
    */
   @SuppressLint("RestrictedApi")
   fun showNormalBiometricPrompt() {
-    val promptInfo = PromptInfo.Builder()
-      .setTitle(ResUtil.getString(R.string.fingerprint_unlock))
-      .setSubtitle(ResUtil.getString(R.string.verify_finger))
-      .setNegativeButtonText(ResUtil.getString(R.string.cancel))
-
-      // DEVICE_CREDENTIAL pin 码
-      // BIOMETRIC_STRONG 指纹
-      .setAllowedAuthenticators(BIOMETRIC_STRONG)
-//        .setConfirmationRequired(false)
-      .build()
+    val promptInfo = FingerprintUtil.promptInfo(requireContext())
     val biometricPrompt = BiometricPrompt(this, ArchTaskExecutor.getMainThreadExecutor(),
       object : AuthenticationCallback() {
         override fun onAuthenticationError(
@@ -212,7 +208,9 @@ class FingerprintDescFragment : BaseFragment<FragmentFingerprintDesxBinding>(),
         CryptoObject(keyStoreUtil.getEncryptCipher())
       )
     } catch (e: Exception) {
-      keyStoreUtil.deleteKeyStore()
+      module.curFlag = lastFlag
+      goBackCheckStat()
+      HitUtil.snackLong(mRootView, getString(R.string.error_keystore))
       Timber.e(e)
     }
   }
@@ -223,12 +221,7 @@ class FingerprintDescFragment : BaseFragment<FragmentFingerprintDesxBinding>(),
    */
   @SuppressLint("RestrictedApi")
   fun showOnlyKeyBiometricPrompt() {
-    val promptInfo = PromptInfo.Builder()
-      .setTitle(ResUtil.getString(R.string.fingerprint_unlock))
-      .setSubtitle(ResUtil.getString(R.string.verify_finger))
-      .setNegativeButtonText(ResUtil.getString(R.string.cancel))
-//        .setConfirmationRequired(false)
-      .build()
+    val promptInfo = FingerprintUtil.promptInfo(requireContext())
     val biometricPrompt = BiometricPrompt(this, ArchTaskExecutor.getMainThreadExecutor(),
       object : AuthenticationCallback() {
         override fun onAuthenticationError(

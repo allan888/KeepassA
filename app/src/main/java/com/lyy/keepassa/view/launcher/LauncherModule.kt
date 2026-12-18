@@ -40,6 +40,7 @@ import com.lyy.keepassa.base.Constance
 import com.lyy.keepassa.common.PassType
 import com.lyy.keepassa.entity.AutoFillParam
 import com.lyy.keepassa.entity.DbHistoryRecord
+import com.lyy.keepassa.util.DeviceUnlock
 import com.lyy.keepassa.entity.QuickUnLockRecord
 import com.lyy.keepassa.entity.SimpleItemEntity
 import com.lyy.keepassa.router.DialogRouter
@@ -88,7 +89,7 @@ internal class LauncherModule : BaseModule() {
     KeyStoreUtil()
   }
 
-  private fun isNeedShowPrPrivacyAgreement(): Boolean {
+  fun isNeedShowPrPrivacyAgreement(): Boolean {
     return KpaUtil.isChina()
       && !CommonKVStorage.getBoolean(Constance.IS_AGREE_PRIVACY_AGREEMENT, false)
   }
@@ -136,13 +137,7 @@ internal class LauncherModule : BaseModule() {
       return
     }
     val resource = fragment.requireContext().resources
-    val promptInfo =
-      BiometricPrompt.PromptInfo.Builder()
-        .setTitle(resource.getString(R.string.fingerprint_unlock))
-        .setSubtitle(resource.getString(R.string.verify_finger))
-        .setNegativeButtonText(resource.getString(R.string.cancel))
-        //        .setConfirmationRequired(false)
-        .build()
+    val promptInfo = FingerprintUtil.promptInfo(fragment.requireContext())
 
     val biometricPrompt = BiometricPrompt(fragment,
       ArchTaskExecutor.getMainThreadExecutor(),
@@ -219,13 +214,7 @@ internal class LauncherModule : BaseModule() {
       return
     }
     val resource = fragment.requireContext().resources
-    val promptInfo =
-      BiometricPrompt.PromptInfo.Builder()
-        .setTitle(resource.getString(R.string.fingerprint_unlock))
-        .setSubtitle(resource.getString(R.string.verify_finger))
-        .setNegativeButtonText(resource.getString(R.string.cancel))
-        //        .setConfirmationRequired(false)
-        .build()
+    val promptInfo = FingerprintUtil.promptInfo(fragment.requireContext())
 
     val biometricPrompt = BiometricPrompt(fragment,
       ArchTaskExecutor.getMainThreadExecutor(),
@@ -341,6 +330,11 @@ internal class LauncherModule : BaseModule() {
     quickUnlockRecord: QuickUnLockRecord?,
     openDbRecord: DbHistoryRecord
   ) {
+    if (!fragment.isAdded) return
+    if (!FingerprintUtil.hasBiometricPrompt(fragment.requireContext())) {
+      HitUtil.snackLong(fragment.getRootView(), fragment.getString(R.string.fingerprint_unavailable))
+      return
+    }
     if (quickUnlockRecord != null) {
       checkPassType(quickUnlockRecord.dbPass, quickUnlockRecord.keyPath)
     }
@@ -376,7 +370,7 @@ internal class LauncherModule : BaseModule() {
    * 检查是否需要启动指纹解锁
    */
   fun isNeedUseFingerprint(dbUri: String) = liveData {
-    if (!FingerprintUtil.hasBiometricPrompt(BaseApp.APP)) {
+    if (!FingerprintUtil.showFingerprintEntry(BaseApp.APP)) {
       emit(false)
       return@liveData
     }
@@ -454,6 +448,7 @@ internal class LauncherModule : BaseModule() {
       }
 
       for (record in needRemoveRecords) {
+        runCatching { DeviceUnlock(BaseApp.APP, record).disable() }
         dao.deleteRecord(record)
       }
 

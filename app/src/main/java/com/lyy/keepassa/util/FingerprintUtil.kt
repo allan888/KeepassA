@@ -11,13 +11,18 @@ package com.lyy.keepassa.util
 
 import android.annotation.TargetApi
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Build.VERSION
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.annotation.Nullable
 import androidx.biometric.BiometricManager
-import timber.log.Timber
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.biometric.BiometricPrompt
+import androidx.preference.PreferenceManager
+import com.lyy.keepassa.R
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -32,32 +37,37 @@ import java.security.spec.ECGenParameterSpec
  */
 object FingerprintUtil {
 
-  /**
-   * 是否支持生物识别：指纹，面部
-   * @return true 支持，false 硬件不支持，或者用户没有设置指纹
-   */
-  fun hasBiometricPrompt(context: Context): Boolean {
-    if (VERSION.SDK_INT <= Build.VERSION_CODES.M) {
-      return false
-    }
-    val biometricManager = BiometricManager.from(context)
-    var can = false
-    when (biometricManager.canAuthenticate()) {
-      BiometricManager.BIOMETRIC_SUCCESS -> {
-        Timber.d("App can authenticate using biometrics.")
-        can = true
-      }
+  fun hasBiometricPrompt(context: Context): Boolean =
+    VERSION.SDK_INT > Build.VERSION_CODES.M &&
+      BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG) ==
+      BiometricManager.BIOMETRIC_SUCCESS
 
-      BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ->
-        Timber.e("No biometric features available on this device.")
-      BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE ->
-        Timber.e("Biometric features are currently unavailable.")
-      BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ->
-        Timber.e("The user hasn't associated any biometric credentials with their account.")
-    }
-    return can
-  }
+  // Keep the fingerprint controls available even if the service is temporarily unavailable.
+  fun showFingerprintEntry(context: Context): Boolean =
+    hasBiometricPrompt(context) || (VERSION.SDK_INT > Build.VERSION_CODES.M &&
+      context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT))
 
+  fun supportsFace(context: Context): Boolean =
+    VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+      context.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)
+
+  fun canUseFaceQuickUnlock(context: Context, dbUri: String): Boolean =
+    supportsFace(context) &&
+      PreferenceManager.getDefaultSharedPreferences(context)
+        .getBoolean(facePreferenceKey(dbUri), false) &&
+      BiometricManager.from(context).canAuthenticate(BIOMETRIC_WEAK) ==
+      BiometricManager.BIOMETRIC_SUCCESS
+
+  fun facePreferenceKey(dbUri: String) = "face_quick_unlock:$dbUri"
+
+  // Class 2 is opt-in for a live session only. Never use it with a database key.
+  fun promptInfo(context: Context, quickFace: Boolean = false): BiometricPrompt.PromptInfo =
+    BiometricPrompt.PromptInfo.Builder()
+      .setTitle(context.getString(if (quickFace) R.string.face_quick_unlock else R.string.fingerprint_unlock))
+      .setNegativeButtonText(context.getString(R.string.cancel))
+      .setConfirmationRequired(!quickFace)
+      .setAllowedAuthenticators(if (quickFace) BIOMETRIC_WEAK else BIOMETRIC_STRONG)
+      .build()
 
   /**
    * 生成密钥对

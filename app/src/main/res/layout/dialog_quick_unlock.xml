@@ -43,19 +43,38 @@
         />
 
 
-    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/fingerprint"
-        android:layout_width="200dp"
-        android:layout_height="200dp"
-        android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:visibility="gone"
-        app:lottie_cacheComposition="true"
-        app:lottie_autoPlay="true"
-        app:lottie_loop="false"
-        app:lottie_fileName="fingerprint_anim.json"
-        />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:layout_above="@id/change_db"
+        android:gravity="center"
+        android:orientation="horizontal">
 
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/fingerprint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_ripple_white_selector"
+            android:paddingHorizontal="16dp"
+            android:text="@string/fingerprint_unlock"
+            android:textAllCaps="false"
+            android:visibility="gone"
+            android:textColor="@color/text_blue_color"
+            />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/face_unlock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_ripple_white_selector"
+            android:paddingHorizontal="16dp"
+            android:text="@string/face_quick_unlock"
+            android:textAllCaps="false"
+            android:visibility="gone"
+            android:textColor="@color/text_blue_color"
+            />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/change_db"

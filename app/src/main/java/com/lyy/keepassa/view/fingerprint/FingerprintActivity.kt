@@ -69,7 +69,7 @@ class FingerprintActivity : BaseActivity<ActivityFingerprintBinding>() {
   override fun initData(savedInstanceState: Bundle?) {
     super.initData(savedInstanceState)
     module = ViewModelProvider(this).get(FingerprintModule::class.java)
-    if (!FingerprintUtil.hasBiometricPrompt(this) || BaseApp.dbRecord == null) {
+    if (!FingerprintUtil.showFingerprintEntry(this) || BaseApp.dbRecord == null) {
       finishAfterTransition()
       return
     }

@@ -172,6 +172,7 @@
     <string name="create_totp">生成OTP令牌</string>
     <string name="safety_set">安全设置</string>
     <string name="fingerprint_unlock">指纹解锁</string>
+    <string name="fingerprint_unavailable">系统当前未提供可用的强生物识别，请检查系统设置中的指纹录入和可用状态。</string>
     <string name="db_handle">数据库操作</string>
     <string name="modify_db_name">修改数据库名</string>
     <string name="modify_db_pass">修改数据库密码</string>
@@ -185,12 +186,12 @@
     <string name="ope_url">打开链接</string>
     <string name="hide_pass">隐藏密码</string>
     <string name="hint_copy_to_clip">已将数据复制到剪切板</string>
-    <string name="verify_finger">指纹验证</string>
-    <string name="verify_finger_fail">无法验证指纹</string>
-    <string name="ban_fingerprint">无指纹解锁</string>
-    <string name="quick_use_fingerprint">仅在快速解锁界面使用指纹来解锁</string>
-    <string name="use_full_fingerprint">完整的指纹解锁</string>
-    <string name="hint_full_fingerprint">指纹用于在快速解锁界面和数据库解锁界面中解锁数据库，KeePassA 加密并将数据库的主密码和密钥信息存储在 Android 系统的本地密钥存储库，并使用指纹授权进行保护。只有你的指纹才能解锁数据库。</string>
+    <string name="verify_finger">生物识别</string>
+    <string name="verify_finger_fail">生物识别失败</string>
+    <string name="ban_fingerprint">关闭生物识别解锁</string>
+    <string name="quick_use_fingerprint">仅在快速解锁时使用指纹或面容</string>
+    <string name="use_full_fingerprint">完整生物识别解锁</string>
+    <string name="hint_full_fingerprint">打开数据库和快速解锁时均可使用指纹或面容。为保护保存的主密码，仅支持 Android 认定的强生物识别（Class 3）。</string>
     <string name="hint_quick_unlock">输入你数据库密码的后%s位</string>
     <string name="hint_input_title">标题</string>
     <string name="hint_input_user_name">用户名</string>
@@ -303,15 +304,15 @@
     <string name="disable">关闭</string>
     <string name="quick_unlock">快速解锁</string>
     <string name="db_unlock">解锁数据库</string>
-    <string name="hint_quick_use_fingerprint">仅在快速解锁页面使用指纹解锁</string>
+    <string name="hint_quick_use_fingerprint">仅用于快速解锁</string>
     <string name="version_log">升级日志</string>
     <string name="version_log_image">查看截图</string>
-    <string name="hint_finger_print_verfiy">需要重新验证指纹，才能使用新设置</string>
+    <string name="hint_finger_print_verfiy">请重新验证身份以应用新设置</string>
     <string name="closed">已关闭</string>
     <string name="open1">开启</string>
     <string name="upload">上传</string>
     <string name="add_attr_file">添加附件</string>
-    <string name="hint_fingerprint_modify">检查到指纹有变化，为了你的密码安全，请重新设置指纹解锁功能</string>
+    <string name="hint_fingerprint_modify">生物识别信息已变更，请重新设置解锁方式</string>
     <string name="hint_please_open_database">请打开数据库</string>
     <string name="save_db_success">已保存数据库</string>
     <string name="set_delete_setting">刪除设置</string>
@@ -463,4 +464,9 @@
     <string name="icon_select_db">本地图标</string>
     <string name="icon_change">修改图标</string>
     <string name="entry_not_found">未找到条目</string>
+    <string name="face_quick_unlock">面容快速解锁</string>
+    <string name="face_quick_unlock_summary">仅用于当前数据库临时锁定后恢复访问。允许安全性较低的面容识别及系统已录入的其他生物识别方式，无法打开已关闭的数据库。</string>
+    <string name="device_unlock">锁屏凭据解锁</string>
+    <string name="device_unlock_summary">数据库完全关闭后，可用手机 PIN、图案或锁屏密码打开本库。知道锁屏凭据的人也能使用已保存的主密码。如有密钥文件，仍须提供。</string>
+    <string name="device_unlock_error">锁屏凭据暂不可用。请用主密码打开数据库，再重新设置锁屏凭据解锁。</string>
 </resources>

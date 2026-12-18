@@ -15,6 +15,7 @@ import com.keepassdroid.utils.UriUtil
 import com.lyy.keepassa.base.BaseApp
 import com.lyy.keepassa.base.BaseModule
 import com.lyy.keepassa.entity.DbHistoryRecord
+import com.lyy.keepassa.util.DeviceUnlock
 import com.lyy.keepassa.entity.SimpleItemEntity
 import com.lyy.keepassa.util.KeepassAUtil
 import com.lyy.keepassa.util.isAFS
@@ -38,7 +39,9 @@ class OpenDbHistoryModule : BaseModule() {
   fun deleteHistoryRecord(item: SimpleItemEntity) {
     val dao = BaseApp.appDatabase.dbRecordDao()
     GlobalScope.launch {
-      dao.deleteRecord(item.obj as DbHistoryRecord)
+      val record = item.obj as DbHistoryRecord
+      runCatching { DeviceUnlock(BaseApp.APP, record).disable() }
+      dao.deleteRecord(record)
     }
   }
 
@@ -73,6 +76,7 @@ class OpenDbHistoryModule : BaseModule() {
         }
 
         for (record in needRemoveRecord) {
+          runCatching { DeviceUnlock(BaseApp.APP, record).disable() }
           dao.deleteRecord(record)
         }
 

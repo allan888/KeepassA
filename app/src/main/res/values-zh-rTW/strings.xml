@@ -105,6 +105,7 @@
     <string name="create_totp">生成totp令牌</string>
     <string name="safety_set">安全設置</string>
     <string name="fingerprint_unlock">指紋解鎖</string>
+    <string name="fingerprint_unavailable">系統目前沒有可用的強生物辨識，請在系統設定中檢查指紋登錄狀態。</string>
     <string name="db_handle">數據庫操作</string>
     <string name="modify_db_name">修改數據庫名</string>
     <string name="modify_db_pass">修改數據庫密碼</string>
@@ -118,12 +119,12 @@
     <string name="ope_url">打開連接</string>
     <string name="hide_pass">隱藏密碼</string>
     <string name="hint_copy_to_clip">已將數據複製到剪切板</string>
-    <string name="verify_finger">指紋驗證</string>
-    <string name="verify_finger_fail">指紋驗證失敗</string>
-    <string name="ban_fingerprint">禁用指紋解鎖</string>
-    <string name="quick_use_fingerprint">僅在快速解鎖界面使用指紋解鎖</string>
-    <string name="use_full_fingerprint">啟用完整的指紋解鎖</string>
-    <string name="hint_full_fingerprint">啟用完整的指紋解鎖功能，將在快速解鎖界面和數據庫解鎖界面使用指紋解鎖數據庫，keepassA將會將您的數據庫主密碼和密鑰信心加密存儲到android系統本地的密鑰庫中，並使用指紋授權進行保護。只有您的指紋才能解鎖數據庫。</string>
+    <string name="verify_finger">生物辨識</string>
+    <string name="verify_finger_fail">生物辨識失敗</string>
+    <string name="ban_fingerprint">停用生物辨識解鎖</string>
+    <string name="quick_use_fingerprint">僅在快速解鎖時使用指紋或臉部辨識</string>
+    <string name="use_full_fingerprint">完整生物辨識解鎖</string>
+    <string name="hint_full_fingerprint">開啟資料庫和快速解鎖時均可使用指紋或臉部辨識。為保護儲存的主密碼，僅支援 Android 認定的強生物辨識（Class 3）。</string>
     <string name="hint_quick_unlock">輸入您數據庫密碼的後%s位</string>
     <string name="hint_input_title">標題</string>
     <string name="hint_input_user_name">用戶名</string>
@@ -237,14 +238,14 @@
     <string name="disable">關閉</string>
     <string name="quick_unlock">快速解鎖</string>
     <string name="db_unlock">解鎖數據庫</string>
-    <string name="hint_quick_use_fingerprint">僅在快速解鎖頁面使用指紋解鎖</string>
+    <string name="hint_quick_use_fingerprint">僅用於快速解鎖</string>
     <string name="version_log">升級日誌</string>
-    <string name="hint_finger_print_verfiy">您需要重新驗證指紋，才能讓設置生效</string>
+    <string name="hint_finger_print_verfiy">請重新驗證身分以套用新設定</string>
     <string name="closed">已關閉</string>
     <string name="open1">開啟</string>
     <string name="upload">上傳</string>
     <string name="add_attr_file">添加附件</string>
-    <string name="hint_fingerprint_modify">檢查到指紋有變化，為了您的密碼安全，請重新設置指紋解鎖功能</string>
+    <string name="hint_fingerprint_modify">生物辨識資訊已變更，請重新設定解鎖方式</string>
     <string name="hint_please_open_database">請打開數據庫</string>
     <string name="save_db_success">保存数据库成功</string>
     <string name="set_delete_setting">刪除設置</string>
@@ -314,4 +315,9 @@
     <string name="set_key_title_auto_lock_database_turn_on">自動鎖定數據庫</string>
     <string name="set_key_title_auto_lock_database_turn_off">關閉</string>
     <string name="thank_donate">感謝您的捐贈。</string>
+    <string name="face_quick_unlock">臉部快速解鎖</string>
+    <string name="face_quick_unlock_summary">僅用於目前資料庫暫時鎖定後恢復存取。允許安全性較低的臉部辨識及系統已登錄的其他生物辨識方式，無法開啟已關閉的資料庫。</string>
+    <string name="device_unlock">螢幕鎖定解鎖</string>
+    <string name="device_unlock_summary">資料庫關閉後，可用手機 PIN、圖形或鎖定密碼開啟。知道螢幕鎖定憑證的人也能使用儲存的主密碼。仍須提供必要的金鑰檔。</string>
+    <string name="device_unlock_error">螢幕鎖定憑證無法使用。請用主密碼開啟資料庫，再重新設定。</string>
 </resources>
