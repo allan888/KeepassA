@@ -1,3 +1,8 @@
+### 2.8.4
+* On Android 11 or later, enable Screen lock in Settings for the current database. Reopen a closed database with your phone’s PIN, pattern or password. If the database requires a key file, you still need it.
+* Face quick unlock can now prompt automatically after a temporary lock. It allows lower-strength face recognition, is off by default and cannot open a closed database.
+* Fixed an issue where enabling face quick unlock replaced the fingerprint button. Fingerprint settings remain visible with an explanation when the sensor is temporarily unavailable.
+
 ### 2.8.3
 * Check GitHub Releases for updates automatically or manually in app settings.
 * Verify the downloaded APK and its signing certificate before requesting installation.
