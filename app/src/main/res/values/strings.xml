@@ -141,6 +141,7 @@
     <string name="create_totp">Generate OTP token</string>
     <string name="safety_set">Security Settings</string>
     <string name="fingerprint_unlock">Fingerprint unlock</string>
+    <string name="fingerprint_unavailable">Android has no strong biometric available. Check fingerprint enrollment in system settings.</string>
     <string name="db_handle">Database operations</string>
     <string name="modify_db_name">Modify the database name</string>
     <string name="modify_db_pass">Change database password</string>
@@ -154,12 +155,12 @@
     <string name="ope_url">Open link</string>
     <string name="hide_pass">Hide password</string>
     <string name="hint_copy_to_clip">Data copied to clipboard</string>
-    <string name="verify_finger">Fingerprint verification </string>
-    <string name="verify_finger_fail">Could not verify fingerprint</string>
-    <string name="ban_fingerprint">No fingerprint unlocking</string>
-    <string name="quick_use_fingerprint">Only use fingerprint to unlock in quick-unlock interface</string>
-    <string name="use_full_fingerprint">Full fingerprint unlock</string>
-    <string name="hint_full_fingerprint">The fingerprint is used to unlock the database in the quick-unlock interface and database-unlock interface, KeePassA encrypts and stores your database master password and key info in the local keystore of the Android system, and uses fingerprint authorization for protection. Only your fingerprint can unlock the database.</string>
+    <string name="verify_finger">Biometric verification</string>
+    <string name="verify_finger_fail">Biometric verification failed</string>
+    <string name="ban_fingerprint">Disable biometric unlock</string>
+    <string name="quick_use_fingerprint">Use biometrics for quick unlock only</string>
+    <string name="use_full_fingerprint">Full biometric unlock</string>
+    <string name="hint_full_fingerprint">Use a fingerprint or face for both quick unlock and opening the database. Android requires a Class 3 biometric to protect the saved password.</string>
     <string name="hint_quick_unlock">Enter the last %s digits of your database password</string>
     <string name="hint_input_title">Title</string>
     <string name="hint_input_user_name">Username</string>
@@ -276,15 +277,15 @@ If you are creating a new KeePass database, the above operations are not be need
     <string name="disable">Turn off</string>
     <string name="quick_unlock">Quick unlock</string>
     <string name="db_unlock">Unlock database</string>
-    <string name="hint_quick_use_fingerprint">Only use fingerprint to unlock on the quick-unlock page</string>
+    <string name="hint_quick_use_fingerprint">Use biometrics for quick unlock only</string>
     <string name="version_log">Upgrade log</string>
     <string name="version_log_image">View screenshot</string>
-    <string name="hint_finger_print_verfiy">Re-verify your fingerprints to use the new settings</string>
+    <string name="hint_finger_print_verfiy">Verify your identity to apply these settings</string>
     <string name="closed">Closed</string>
     <string name="upload">Upload</string>
     <string name="open1">open</string>
     <string name="add_attr_file">Add attachments </string>
-    <string name="hint_fingerprint_modify">Check that the fingerprint has changed, for your password security, please reset the fingerprint unlock function</string>
+    <string name="hint_fingerprint_modify">Biometric data changed. Set up biometric unlock again.</string>
     <string name="hint_please_open_database">Please open the database</string>
     <string name="set_delete_setting">Delete settings</string>
     <string name="set_delete_no_into_recycle_bin">Delete entries from the database permanently</string>
@@ -451,4 +452,9 @@ If you are creating a new KeePass database, the above operations are not be need
     <string name="entry_not_found">Entry not found</string>
 
 
+    <string name="face_quick_unlock">Face quick unlock</string>
+    <string name="face_quick_unlock_summary">For this database only. Allows less secure face recognition and other enrolled biometrics after a temporary lock. Cannot open a closed database.</string>
+    <string name="device_unlock">Screen lock</string>
+    <string name="device_unlock_summary">Open this database with your phone’s PIN, pattern or password, even after it closes. Anyone who knows the screen lock can use this saved password. A required key file is still needed.</string>
+    <string name="device_unlock_error">Screen lock unavailable. Open with the master password and set up screen lock again.</string>
 </resources>

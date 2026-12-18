@@ -50,6 +50,21 @@
         app:icon="@drawable/ic_keyboard"
         app:key="@string/set_key_open_kpa_ime" />
 
+    <SwitchPreference
+        app:key="device_unlock"
+        app:persistent="false"
+        app:icon="@drawable/ic_security_24px"
+        app:summary="@string/device_unlock_summary"
+        app:title="@string/device_unlock" />
+
+    <SwitchPreference
+        app:defaultValue="false"
+        app:dependency="@string/set_quick_unlock"
+        app:key="face_quick_unlock"
+        app:persistent="false"
+        app:summary="@string/face_quick_unlock_summary"
+        app:title="@string/face_quick_unlock" />
+
     <Preference
         app:icon="@drawable/ic_fingerprint"
         app:isPreferenceVisible="true"

@@ -21,6 +21,7 @@ import android.view.View
 import android.view.autofill.AutofillManager
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.annotation.RequiresApi
+import androidx.biometric.BiometricPrompt
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.ListPreference
@@ -41,6 +42,7 @@ import com.lyy.keepassa.R
 import com.lyy.keepassa.update.AppUpdater
 import com.lyy.keepassa.base.BaseApp
 import com.lyy.keepassa.common.PassType
+import com.lyy.keepassa.util.DeviceUnlock
 import com.lyy.keepassa.util.FingerprintUtil
 import com.lyy.keepassa.util.KeepassAUtil
 import com.lyy.keepassa.util.KpaUtil
@@ -129,6 +131,8 @@ class AppSettingFragment : PreferenceFragmentCompat() {
     setLanguage()
     setQuickUnLock()
     setFingerPrint()
+    setFaceQuickUnlock()
+    setDeviceUnlock()
     setVersionLog()
     setIme()
     license()
@@ -280,9 +284,12 @@ class AppSettingFragment : PreferenceFragmentCompat() {
   private fun setFingerPrint() {
     val fingerprint =
       findPreference<Preference>(getString(R.string.set_key_fingerprint_unlock))
-    if (!FingerprintUtil.hasBiometricPrompt(requireContext())) {
+    if (!FingerprintUtil.showFingerprintEntry(requireContext())) {
       fingerprint?.isVisible = false
       return
+    }
+    if (!FingerprintUtil.hasBiometricPrompt(requireContext())) {
+      fingerprint?.setSummary(R.string.fingerprint_unavailable)
     }
     fingerprint!!.setOnPreferenceClickListener {
       FingerprintActivity.toFingerprintActivity(requireActivity())
@@ -328,6 +335,80 @@ class AppSettingFragment : PreferenceFragmentCompat() {
       }
     } else {
       autoFill.isVisible = false
+    }
+  }
+
+  private fun setDeviceUnlock() {
+    val toggle = findPreference<SwitchPreference>("device_unlock") ?: return
+    val record = BaseApp.dbRecord
+    if (Build.VERSION.SDK_INT < VERSION_CODES.R || record == null ||
+      BaseApp.passType == PassType.ONLY_KEY || KpaUtil.isEmptyPass()) {
+      toggle.isVisible = false
+      return
+    }
+    val unlock = DeviceUnlock(requireContext(), record)
+    toggle.isChecked = unlock.enabled()
+    toggle.setOnPreferenceChangeListener { _, enable ->
+      viewLifecycleOwner.lifecycleScope.launch {
+        toggle.isEnabled = false
+        try {
+          if (enable == true) {
+            val password = BaseApp.dbPass
+            if (!BaseApp.isLocked && unlock.matches(BaseApp.dbRecord)) {
+              unlock.enable(requireActivity(), password) {
+                !BaseApp.isLocked && unlock.matches(BaseApp.dbRecord) && password == BaseApp.dbPass
+              }
+            }
+          } else {
+            withContext(Dispatchers.IO) { unlock.disable() }
+          }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          android.widget.Toast.makeText(requireContext(), R.string.device_unlock_error,
+            android.widget.Toast.LENGTH_LONG).show()
+        } finally {
+          toggle.isChecked = unlock.enabled()
+          toggle.isEnabled = true
+        }
+      }
+      false
+    }
+  }
+
+  private fun setFaceQuickUnlock() {
+    val toggle = findPreference<SwitchPreference>("face_quick_unlock") ?: return
+    val dbUri = BaseApp.dbRecord?.localDbUri
+    if (dbUri == null || BaseApp.passType == PassType.ONLY_KEY ||
+      !FingerprintUtil.supportsFace(requireContext())) {
+      toggle.isVisible = false
+      return
+    }
+
+    val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+    val key = FingerprintUtil.facePreferenceKey(dbUri)
+    toggle.isChecked = prefs.getBoolean(key, false)
+    val prompt = BiometricPrompt(this, object : BiometricPrompt.AuthenticationCallback() {
+      override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+        if (!isAdded || BaseApp.dbRecord?.localDbUri != dbUri || BaseApp.isLocked) return
+        prefs.edit().putBoolean(key, true).apply()
+        toggle.isChecked = true
+      }
+
+      override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+        if (isAdded && errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+          android.widget.Toast.makeText(requireContext(), errString, android.widget.Toast.LENGTH_SHORT).show()
+        }
+      }
+    })
+    toggle.setOnPreferenceChangeListener { _, enabled ->
+      if (enabled == true) {
+        prompt.authenticate(FingerprintUtil.promptInfo(requireContext(), quickFace = true))
+        false
+      } else {
+        prefs.edit().remove(key).apply()
+        true
+      }
     }
   }
 

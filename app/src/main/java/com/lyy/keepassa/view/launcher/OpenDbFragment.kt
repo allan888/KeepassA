@@ -19,6 +19,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.res.AssetManager
 import android.net.Uri
+import android.os.Build
 import android.text.TextUtils
 import android.view.View
 import android.view.animation.LinearInterpolator
@@ -41,6 +42,7 @@ import com.lyy.keepassa.base.BaseFragment
 import com.lyy.keepassa.databinding.FragmentOpenDbBinding
 import com.lyy.keepassa.entity.DbHistoryRecord
 import com.lyy.keepassa.router.ActivityRouter
+import com.lyy.keepassa.util.DeviceUnlock
 import com.lyy.keepassa.util.HitUtil
 import com.lyy.keepassa.util.KeepassAUtil
 import com.lyy.keepassa.util.KpaUtil
@@ -155,7 +157,33 @@ class OpenDbFragment : BaseFragment<FragmentOpenDbBinding>(), View.OnClickListen
   override fun onResume() {
     super.onResume()
     startHeadAnim()
+    bindDeviceUnlock()
     handleFingerprint()
+  }
+
+  private fun bindDeviceUnlock() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    val unlock = DeviceUnlock(requireContext(), openDbRecord)
+    val button = binding.deviceUnlock
+    button.visibility = if (unlock.enabled()) View.VISIBLE else View.GONE
+    button.setOnClickListener {
+      if (modlue.isNeedShowPrPrivacyAgreement() || !unlock.matches(openDbRecord)) {
+        return@setOnClickListener
+      }
+      viewLifecycleOwner.lifecycleScope.launch {
+        button.isEnabled = false
+        try {
+          val password = unlock.unlock(requireActivity()) ?: return@launch
+          if (unlock.matches(openDbRecord) && unlock.enabled()) openDb(password)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          HitUtil.snackLong(getRootView(), getString(R.string.device_unlock_error))
+        } finally {
+          button.isEnabled = true
+        }
+      }
+    }
   }
 
   /**
@@ -166,8 +194,7 @@ class OpenDbFragment : BaseFragment<FragmentOpenDbBinding>(), View.OnClickListen
       .observe(this, Observer { needUse ->
         if (needUse) {
           binding.fingerprint.visibility = View.VISIBLE
-          binding.fingerprint.playAnimation()
-          showBiometricPrompt()
+          if (binding.deviceUnlock.visibility != View.VISIBLE) showBiometricPrompt()
           binding.fingerprint.setOnClickListener {
             showBiometricPrompt()
           }
@@ -279,6 +306,7 @@ class OpenDbFragment : BaseFragment<FragmentOpenDbBinding>(), View.OnClickListen
     openDbRecord.uid = dbRecord.uid
     Timber.i("更新数据，record = $dbRecord")
     setDbName(dbRecord)
+    bindDeviceUnlock()
     handleKeyUri(KeepassAUtil.instance.convertUri(dbRecord.keyUri))
   }
 

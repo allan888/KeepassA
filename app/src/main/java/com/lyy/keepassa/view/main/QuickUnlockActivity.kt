@@ -40,6 +40,7 @@ import com.alibaba.android.arouter.facade.annotation.Route
 import com.arialyy.frame.router.Routerfit
 import com.arialyy.frame.util.KeyStoreUtil
 import com.lyy.keepassa.R
+import com.lyy.keepassa.util.FingerprintUtil
 import com.lyy.keepassa.base.BaseActivity
 import com.lyy.keepassa.base.BaseApp
 import com.lyy.keepassa.databinding.DialogQuickUnlockBinding
@@ -67,7 +68,6 @@ import java.util.UUID
 class QuickUnlockActivity : BaseActivity<DialogQuickUnlockBinding>() {
   private lateinit var module: FingerprintModule
   private var fingerRecord: QuickUnLockRecord? = null
-  private lateinit var keyStoreUtil: KeyStoreUtil
 
   /**
    * 搜索启动器
@@ -119,24 +119,28 @@ class QuickUnlockActivity : BaseActivity<DialogQuickUnlockBinding>() {
     module = ViewModelProvider(this)[FingerprintModule::class.java]
     NotificationUtil.startQuickUnlockNotify(this)
     BaseApp.isLocked = true
-    initUi()
     module.autoFillParam = intent.getParcelableExtra(LauncherActivity.KEY_AUTO_FILL_PARAM)
+    initUi(savedInstanceState == null)
   }
 
-  private fun initUi() {
-    BaseApp.dbRecord?.localDbUri?.let {
-      module.getQuickUnlockRecord(it).observe(this, Observer { record ->
-        if (record != null) {
+  private fun initUi(autoPrompt: Boolean) {
+    BaseApp.dbRecord?.localDbUri?.let { dbUri ->
+      module.getQuickUnlockRecord(dbUri).observe(this, Observer { record ->
+        val quickFace = FingerprintUtil.canUseFaceQuickUnlock(this, dbUri)
+        if (record?.passIv != null && FingerprintUtil.showFingerprintEntry(this)) {
           fingerRecord = record
           binding.fingerprint.visibility = View.VISIBLE
-          binding.fingerprint.playAnimation()
-          keyStoreUtil = KeyStoreUtil()
           binding.fingerprint.setOnClickListener {
-            showBiometricPrompt()
+            showBiometricPrompt(false, dbUri)
           }
-          return@Observer
         }
-        binding.fingerprint.visibility = View.GONE
+        if (quickFace) {
+          binding.faceUnlock.visibility = View.VISIBLE
+          binding.faceUnlock.setOnClickListener { showBiometricPrompt(true, dbUri) }
+          if (autoPrompt && BaseApp.APP.isCanOpenQuickLock() && BaseApp.isLocked) {
+            showBiometricPrompt(true, dbUri)
+          }
+        }
       })
     }
 
@@ -180,18 +184,13 @@ class QuickUnlockActivity : BaseActivity<DialogQuickUnlockBinding>() {
    * 显示验证指纹对话框
    */
   @SuppressLint("RestrictedApi")
-  private fun showBiometricPrompt() {
-    val promptInfo = BiometricPrompt.PromptInfo.Builder()
-      .setTitle(getString(R.string.fingerprint_unlock))
-      .setSubtitle(getString(R.string.verify_finger))
-      .setNegativeButtonText(getString(R.string.cancel))
-//        .setConfirmationRequired(false)
-      .build()
-
-    if (fingerRecord == null) {
-      Timber.e("解锁记录为空")
+  private fun showBiometricPrompt(quickFace: Boolean, dbUri: String) {
+    if (!quickFace && !FingerprintUtil.hasBiometricPrompt(this)) {
+      HitUtil.snackLong(mRootView, getString(R.string.fingerprint_unavailable))
       return
     }
+    val promptInfo = FingerprintUtil.promptInfo(this, quickFace)
+
     val biometricPrompt = BiometricPrompt(this, ArchTaskExecutor.getMainThreadExecutor(),
       object : AuthenticationCallback() {
         override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -205,6 +204,8 @@ class QuickUnlockActivity : BaseActivity<DialogQuickUnlockBinding>() {
 
         override fun onAuthenticationSucceeded(result: AuthenticationResult) {
           super.onAuthenticationSucceeded(result)
+          if (BaseApp.dbRecord?.localDbUri != dbUri || !BaseApp.APP.isCanOpenQuickLock() || !BaseApp.isLocked) return
+          if (quickFace && !FingerprintUtil.canUseFaceQuickUnlock(this@QuickUnlockActivity, dbUri)) return
           turnActivity()
         }
 
@@ -214,12 +215,15 @@ class QuickUnlockActivity : BaseActivity<DialogQuickUnlockBinding>() {
         }
       })
     try {
-      biometricPrompt.authenticate(
-        promptInfo,
-        CryptoObject(keyStoreUtil.getDecryptCipher(fingerRecord!!.passIv!!))
-      )
+      if (quickFace) {
+        biometricPrompt.authenticate(promptInfo)
+      } else {
+        val iv = fingerRecord?.passIv ?: return
+        biometricPrompt.authenticate(promptInfo, CryptoObject(KeyStoreUtil().getDecryptCipher(iv)))
+      }
     } catch (e: Exception) {
       Timber.e(e)
+      HitUtil.snackShort(mRootView, getString(R.string.verify_finger_fail))
     }
   }
 
